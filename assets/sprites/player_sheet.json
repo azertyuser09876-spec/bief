@@ -1,0 +1,57 @@
+{
+  "frame_size": [
+    32,
+    32
+  ],
+  "columns": 6,
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "row": 1,
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "run": {
+      "row": 2,
+      "frames": 6,
+      "fps": 14,
+      "loop": true
+    },
+    "jump": {
+      "row": 3,
+      "frames": 3,
+      "fps": 8,
+      "loop": false
+    },
+    "crawl": {
+      "row": 4,
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "swim": {
+      "row": 5,
+      "frames": 4,
+      "fps": 10,
+      "loop": true
+    },
+    "fear": {
+      "row": 6,
+      "frames": 2,
+      "fps": 4,
+      "loop": true
+    },
+    "carry": {
+      "row": 7,
+      "frames": 2,
+      "fps": 4,
+      "loop": true
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# Godot 4
+.godot/
+/android/
+export_credentials.cfg
+
+# Builds locaux
+/builds/
+*.exe
+*.apk
+*.aab
+*.pck
+*.zip
+
+# Système
+.DS_Store
+Thumbs.db
+*.tmp
+*~

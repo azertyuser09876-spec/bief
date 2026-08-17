@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_lvxji"]
+[ext_resource type="Resource" path="res://data/player/motion_default.tres" id="2_p47bc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_sheet.png" id="3_75vfm"]
+[ext_resource type="Script" path="res://scripts/player/player_visual.gd" id="4_0owmy"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qek5x"]
+radius = 4.0
+height = 13.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5gtgg"]
+radius = 4.0
+height = 8.0
+
+[node name="Player" type="CharacterBody2D" unique_id=922025758]
+script = ExtResource("1_lvxji")
+config = ExtResource("2_p47bc")
+
+[node name="ShapeStand" type="CollisionShape2D" parent="." unique_id=894759711]
+position = Vector2(0, -6.5)
+shape = SubResource("CapsuleShape2D_qek5x")
+
+[node name="ShapeCrawl" type="CollisionShape2D" parent="." unique_id=893698613]
+position = Vector2(0, -4)
+shape = SubResource("CapsuleShape2D_5gtgg")
+disabled = true
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=787507536]
+position = Vector2(0, -10)
+texture = ExtResource("3_75vfm")
+hframes = 6
+vframes = 8
+script = ExtResource("4_0owmy")

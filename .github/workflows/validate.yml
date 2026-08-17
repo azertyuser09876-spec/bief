@@ -1,0 +1,75 @@
+name: Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.1-stable
+
+jobs:
+  validate:
+    name: Import et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Vérifier la structure du projet
+        run: |
+          test -f project.godot || { echo "::error::project.godot est introuvable à la racine"; exit 1; }
+          test -f scenes/main.tscn || { echo "::error::la scène principale scenes/main.tscn est introuvable"; exit 1; }
+          test -f tests/run_tests.gd || { echo "::error::l'exécuteur de tests est introuvable"; exit 1; }
+          echo "Structure conforme."
+
+      - name: Mettre Godot en cache
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Télécharger Godot ${{ env.GODOT_VERSION }}
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          URL="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -fsSL -o godot.zip "$URL" || { echo "::error::téléchargement de Godot impossible depuis $URL"; exit 1; }
+          unzip -q godot.zip
+          mv Godot_v${GODOT_VERSION}_linux.x86_64 godot
+          chmod +x godot
+
+      - name: Version de Godot
+        run: ~/godot/godot --headless --version
+
+      - name: Importer le projet
+        run: |
+          # Le premier import crée le dossier .godot ; il peut signaler des ressources
+          # absentes tant que rien n'est importé. Le second doit être propre.
+          ~/godot/godot --headless --import > import1.log 2>&1 || true
+          ~/godot/godot --headless --import > import2.log 2>&1
+          if grep -q "SCRIPT ERROR" import2.log; then
+            echo "::error::erreur de script à l'import"
+            grep -A3 "SCRIPT ERROR" import2.log
+            exit 1
+          fi
+          echo "Import réussi."
+
+      - name: Tests unitaires
+        run: ~/godot/godot --headless --script tests/run_tests.gd
+
+      - name: Test de fumée de la scène principale
+        run: ~/godot/godot --headless --script tests/smoke_main.gd
+
+      - name: Journaux d'import en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-import
+          path: import*.log
+          if-no-files-found: ignore
